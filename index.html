@@ -1,0 +1,381 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fence</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Düzen: tek sütun, ortada kare tahta; üstte başlık ve süre, altta kontroller ve kurallar */
+:root {
+  --bg: #EEF1EE;
+  --panel: #F8FAF8;
+  --ink: #18221D;
+  --muted: #5F6C65;
+  --rule: #D3DAD5;
+  --dot: #2A352F;
+  --fence: #8B5A2B;
+  --accent: #2E6B4B;
+  --accent-ink: #FFFFFF;
+  --bad: #B3361F;
+  --cross: #98A39C;
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111715; --panel: #19211E; --ink: #E5ECE7; --muted: #94A199; --rule: #2B3631;
+    --dot: #B9C4BD; --fence: #DDA466; --accent: #6FC196; --accent-ink: #0E1A14; --bad: #F2735C; --cross: #5F6C65;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --panel: #19211E; --ink: #E5ECE7; --muted: #94A199; --rule: #2B3631;
+  --dot: #B9C4BD; --fence: #DDA466; --accent: #6FC196; --accent-ink: #0E1A14; --bad: #F2735C; --cross: #5F6C65;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 20px 36px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.clock { text-align: right; font-variant-numeric: tabular-nums; }
+.clock b { display: block; font-family: var(--display); font-size: 28px; line-height: 1; font-weight: 500; }
+.clock span { color: var(--muted); font-size: 12px; }
+.sizes { display: flex; gap: 6px; }
+.sizes button { flex: 1; min-width: 0; padding-inline: 4px; font-size: 13px; }
+button {
+  font: inherit; font-weight: 500; font-size: 14px; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; cursor: pointer; min-height: 44px;
+}
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.board { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px; }
+svg { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.clue { font-family: var(--display); font-weight: 500; font-size: 22px; fill: var(--muted); }
+.clue.ok { fill: var(--ink); opacity: .35; }
+.clue.bad { fill: var(--bad); font-weight: 700; }
+.ln { stroke: var(--fence); stroke-width: 6; stroke-linecap: round; }
+.ln.win { stroke: var(--accent); }
+.cross { stroke: var(--cross); stroke-width: 2; stroke-linecap: round; }
+.dot { fill: var(--dot); }
+.dot.bad { fill: var(--bad); }
+.hit { stroke: transparent; stroke-width: 26; stroke-linecap: round; pointer-events: stroke; cursor: pointer; }
+.status { min-height: 24px; font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.status strong { color: var(--ink); font-weight: 600; }
+.status.win strong { color: var(--accent); }
+.status.warn strong { color: var(--bad); }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 440px) { .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+details { border-top: 1px solid var(--rule); padding-top: 12px; }
+summary { font-family: var(--display); font-weight: 700; font-size: 18px; cursor: pointer; }
+ul.rules { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.legend { margin-top: 12px; color: var(--muted); font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .ln { transition: stroke .2s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Fence</h1>
+      <div class="sub">Noktaları birleştir, tek bir kapalı çit çiz.</div>
+    </div>
+    <div class="clock"><b id="time">0:00</b><span id="best">En iyi: –</span></div>
+  </header>
+
+  <div class="sizes" role="group" aria-label="Tahta boyutu">
+    <button id="s5" data-size="5" aria-pressed="false">5 × 5</button>
+    <button id="s7" data-size="7" aria-pressed="true">7 × 7</button>
+    <button id="s9" data-size="9" aria-pressed="false">9 × 9</button>
+    <button id="s12" data-size="12" aria-pressed="false">12 × 12</button>
+    <button id="s15" data-size="15" aria-pressed="false">15 × 15</button>
+  </div>
+
+  <div class="board"><svg id="svg" role="img" aria-label="Çit oyunu tahtası"></svg></div>
+
+  <div class="status" id="status" aria-live="polite"></div>
+
+  <div class="actions">
+    <button id="undo">Geri al</button>
+    <button id="clear">Temizle</button>
+    <button id="check">Kontrol et</button>
+    <button id="new" class="primary">Yeni bulmaca</button>
+  </div>
+
+  <details open>
+    <summary>Kurallar</summary>
+    <ul class="rules">
+      <li>İki nokta arasındaki kısa çizgiye dokun, çit parçası çizilsin. İkinci dokunuşta çarpı (çit yok) işareti, üçüncüsünde silinir.</li>
+      <li>Karedeki rakam, o karenin kaç kenarına çit çekileceğini gösterir (0 ile 4 arası).</li>
+      <li>Rakamsız karelerde çit sayısı serbesttir.</li>
+      <li>Tüm çitler birleşip kapalı, kesintisiz ve tek bir çit oluşturmalı. Dallanma, kesişme ve ikinci bir çit olamaz.</li>
+      <li>Tüm noktaları kullanmak zorunda değilsin.</li>
+      <li>Çit, her rakamın şartını tam olarak yerine getirmeli.</li>
+    </ul>
+    <div class="legend">Rakam fazla çit alırsa kırmızı olur, tam dolarsa soluklaşır. Üç çit birleşen nokta kırmızı yanar.</div>
+    <div class="actions" style="margin-top:12px; grid-template-columns: 1fr;"><button id="solve">Çözümü göster</button></div>
+  </details>
+</div>
+
+<script>
+(function () {
+  var S = 44, P = 22;
+  var size = 7, H, V, clues, sol, hist, started, t0, solved, helped, tick;
+
+  function $(s) { return document.querySelector(s); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function fmt(s) { var m = Math.floor(s / 60), x = s % 60; return m + ":" + (x < 10 ? "0" : "") + x; }
+
+  /* ---------- Bulmaca üretimi: halkasız, tek parça bir bölge, sınırı tek çit olur ---------- */
+  function valid(g, n) {
+    var r, c, zeros = 0;
+    for (r = 0; r <= n; r++) for (c = 0; c <= n; c++) {
+      var a = g[r][c], b = g[r][c + 1], d = g[r + 1][c], e = g[r + 1][c + 1];
+      if ((a && e && !b && !d) || (b && d && !a && !e)) return false;
+    }
+    for (r = 0; r < n + 2; r++) for (c = 0; c < n + 2; c++) if (!g[r][c]) zeros++;
+    var seen = {}, st = [[0, 0]], reached = 0;
+    seen["0,0"] = 1;
+    while (st.length) {
+      var p = st.pop(); reached++;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (dd) {
+        var y = p[0] + dd[0], x = p[1] + dd[1];
+        if (y < 0 || x < 0 || y >= n + 2 || x >= n + 2 || g[y][x] || seen[y + "," + x]) return;
+        seen[y + "," + x] = 1; st.push([y, x]);
+      });
+    }
+    return reached === zeros;
+  }
+  function genRegion(n) {
+    for (var tries = 0; tries < 300; tries++) {
+      var g = [], i;
+      for (i = 0; i < n + 2; i++) g.push(new Array(n + 2).fill(0));
+      g[1 + rnd(n)][1 + rnd(n)] = 1;
+      var cnt = 1, target = Math.round(n * n * (0.55 + Math.random() * 0.1));
+      /* Düzeltme: önceden rastgele hücre seçiliyordu, bölge köşede küçük kalıyordu. Şimdi sadece bölgeye komşu hücreler denenir; geçerli aday kalmayana kadar büyür */
+      while (cnt < target) {
+        var cand = [], rr, cc;
+        for (rr = 1; rr <= n; rr++) for (cc = 1; cc <= n; cc++)
+          if (!g[rr][cc] && (g[rr - 1][cc] || g[rr + 1][cc] || g[rr][cc - 1] || g[rr][cc + 1])) cand.push([rr, cc]);
+        for (i = cand.length - 1; i > 0; i--) { var j = rnd(i + 1), tmp = cand[i]; cand[i] = cand[j]; cand[j] = tmp; }
+        var added = false;
+        for (i = 0; i < cand.length; i++) {
+          g[cand[i][0]][cand[i][1]] = 1;
+          if (valid(g, n)) { cnt++; added = true; break; }
+          g[cand[i][0]][cand[i][1]] = 0;
+        }
+        if (!added) break;
+      }
+      /* Bölge tahtanın tamamına yayılmış olmalı: her kenara en fazla 1 hücre kala kadar */
+      var minR = 99, maxR = 0, minC = 99, maxC = 0, y, x;
+      for (y = 1; y <= n; y++) for (x = 1; x <= n; x++) if (g[y][x]) {
+        if (y < minR) minR = y; if (y > maxR) maxR = y;
+        if (x < minC) minC = x; if (x > maxC) maxC = x;
+      }
+      if (cnt >= target * 0.9 && maxR - minR + 1 >= n - 1 && maxC - minC + 1 >= n - 1) return g;
+    }
+    var f = []; for (var k = 0; k < n + 2; k++) f.push(new Array(n + 2).fill(0));
+    f[1][1] = 1; return f;
+  }
+
+  function newPuzzle() {
+    var n = size, g = genRegion(n);
+    function ins(r, c) { return r >= 0 && c >= 0 && r < n && c < n && g[r + 1][c + 1] === 1; }
+    H = new Uint8Array((n + 1) * n); V = new Uint8Array(n * (n + 1));
+    sol = { H: new Uint8Array((n + 1) * n), V: new Uint8Array(n * (n + 1)) };
+    var r, c;
+    for (r = 0; r <= n; r++) for (c = 0; c < n; c++) sol.H[r * n + c] = ins(r - 1, c) !== ins(r, c) ? 1 : 0;
+    for (r = 0; r < n; r++) for (c = 0; c <= n; c++) sol.V[r * (n + 1) + c] = ins(r, c - 1) !== ins(r, c) ? 1 : 0;
+    clues = [];
+    for (r = 0; r < n; r++) {
+      clues.push([]);
+      for (c = 0; c < n; c++) {
+        var k = sol.H[r * n + c] + sol.H[(r + 1) * n + c] + sol.V[r * (n + 1) + c] + sol.V[r * (n + 1) + c + 1];
+        clues[r].push(Math.random() < 0.62 ? k : null);
+      }
+    }
+    hist = []; started = false; solved = false; helped = false;
+    $("#time").textContent = "0:00";
+    showBest();
+    render(); setStatus("", "");
+    updateProgress();
+  }
+
+  /* ---------- Sayımlar ---------- */
+  function cnt(r, c) {
+    var n = size;
+    return (H[r * n + c] === 1) + (H[(r + 1) * n + c] === 1) + (V[r * (n + 1) + c] === 1) + (V[r * (n + 1) + c + 1] === 1);
+  }
+  function deg(r, c) {
+    var n = size, d = 0;
+    if (c > 0 && H[r * n + c - 1] === 1) d++;
+    if (c < n && H[r * n + c] === 1) d++;
+    if (r > 0 && V[(r - 1) * (n + 1) + c] === 1) d++;
+    if (r < n && V[r * (n + 1) + c] === 1) d++;
+    return d;
+  }
+  function analyze() {
+    var n = size, r, c, res = { cluesOk: true, done: 0, total: 0, degOk: true, over3: false, single: true, lines: 0 };
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (clues[r][c] !== null) {
+      res.total++;
+      var k = cnt(r, c);
+      if (k === clues[r][c]) res.done++; else res.cluesOk = false;
+    }
+    var par = [], N = n + 1;
+    for (var i = 0; i < N * N; i++) par.push(i);
+    function f(x) { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; }
+    function u(a, b) { par[f(a)] = f(b); }
+    for (r = 0; r <= n; r++) for (c = 0; c < n; c++) if (H[r * n + c] === 1) { res.lines++; u(r * N + c, r * N + c + 1); }
+    for (r = 0; r < n; r++) for (c = 0; c <= n; c++) if (V[r * (n + 1) + c] === 1) { res.lines++; u(r * N + c, (r + 1) * N + c); }
+    var root = -1;
+    for (r = 0; r <= n; r++) for (c = 0; c <= n; c++) {
+      var d = deg(r, c);
+      if (d === 1) res.degOk = false;
+      if (d > 2) { res.degOk = false; res.over3 = true; }
+      if (d > 0) {
+        var rt = f(r * N + c);
+        if (root === -1) root = rt; else if (rt !== root) res.single = false;
+      }
+    }
+    return res;
+  }
+
+  /* ---------- Çizim ---------- */
+  function render() {
+    var n = size, W = 2 * P + n * S, r, c, o = "";
+    var svg = $("#svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + W);
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (clues[r][c] !== null) {
+      var k = cnt(r, c), t = clues[r][c];
+      var cl = k > t ? "clue bad" : (k === t ? "clue ok" : "clue");
+      o += '<text class="' + cl + '" x="' + (P + c * S + S / 2) + '" y="' + (P + r * S + S / 2) + '" text-anchor="middle" dy=".35em">' + t + "</text>";
+    }
+    var win = solved && !helped ? " win" : "";
+    var X = function (x, y) { var q = 5; return '<path class="cross" d="M' + (x - q) + " " + (y - q) + "L" + (x + q) + " " + (y + q) + "M" + (x + q) + " " + (y - q) + "L" + (x - q) + " " + (y + q) + '"/>'; };
+    for (r = 0; r <= n; r++) for (c = 0; c < n; c++) {
+      var sh = H[r * n + c], x1 = P + c * S, y1 = P + r * S;
+      if (sh === 1) o += '<line class="ln' + win + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + (x1 + S) + '" y2="' + y1 + '"/>';
+      else if (sh === 2) o += X(x1 + S / 2, y1);
+    }
+    for (r = 0; r < n; r++) for (c = 0; c <= n; c++) {
+      var sv = V[r * (n + 1) + c], x2 = P + c * S, y2 = P + r * S;
+      if (sv === 1) o += '<line class="ln' + win + '" x1="' + x2 + '" y1="' + y2 + '" x2="' + x2 + '" y2="' + (y2 + S) + '"/>';
+      else if (sv === 2) o += X(x2, y2 + S / 2);
+    }
+    for (r = 0; r <= n; r++) for (c = 0; c <= n; c++)
+      o += '<circle class="dot' + (deg(r, c) > 2 ? " bad" : "") + '" cx="' + (P + c * S) + '" cy="' + (P + r * S) + '" r="3.4"/>';
+    if (!solved) {
+      for (r = 0; r <= n; r++) for (c = 0; c < n; c++)
+        o += '<line class="hit" data-k="h" data-r="' + r + '" data-c="' + c + '" x1="' + (P + c * S + 8) + '" y1="' + (P + r * S) + '" x2="' + (P + c * S + S - 8) + '" y2="' + (P + r * S) + '"/>';
+      for (r = 0; r < n; r++) for (c = 0; c <= n; c++)
+        o += '<line class="hit" data-k="v" data-r="' + r + '" data-c="' + c + '" x1="' + (P + c * S) + '" y1="' + (P + r * S + 8) + '" x2="' + (P + c * S) + '" y2="' + (P + r * S + S - 8) + '"/>';
+    }
+    svg.innerHTML = o;
+  }
+
+  function setStatus(msg, cls) {
+    var el = $("#status");
+    el.className = "status" + (cls ? " " + cls : "");
+    el.innerHTML = msg;
+  }
+  function updateProgress() {
+    if (solved) return;
+    var a = analyze();
+    setStatus("<span>Tamamlanan rakam: <strong>" + a.done + " / " + a.total + "</strong></span><span>Çit parçası: <strong>" + a.lines + "</strong></span>", "");
+  }
+
+  /* ---------- Süre ve en iyi ---------- */
+  function showBest() {
+    var b = null;
+    try { b = localStorage.getItem("cit-best-" + size); } catch (e) {}
+    $("#best").textContent = "En iyi: " + (b ? fmt(+b) : "–");
+  }
+  function startClock() {
+    if (started) return;
+    started = true; t0 = Date.now();
+    clearInterval(tick);
+    tick = setInterval(function () { if (started && !solved) $("#time").textContent = fmt(Math.floor((Date.now() - t0) / 1000)); }, 500);
+  }
+
+  /* ---------- Hamleler ---------- */
+  function toggle(k, r, c) {
+    if (solved) return;
+    var n = size, arr = k === "h" ? H : V, i = k === "h" ? r * n + c : r * (n + 1) + c;
+    hist.push([k, i, arr[i]]);
+    arr[i] = (arr[i] + 1) % 3;
+    startClock();
+    afterMove();
+  }
+  function afterMove() {
+    var a = analyze();
+    if (a.lines > 0 && a.cluesOk && a.degOk && a.single) { win(); return; }
+    render(); updateProgress();
+  }
+  function win() {
+    solved = true;
+    var secs = Math.floor((Date.now() - t0) / 1000);
+    $("#time").textContent = fmt(secs);
+    var extra = "";
+    try {
+      var key = "cit-best-" + size, b = localStorage.getItem(key);
+      if (!b || secs < +b) { localStorage.setItem(key, String(secs)); extra = " Yeni en iyi süre."; }
+    } catch (e) {}
+    showBest();
+    render();
+    setStatus("<span><strong>Çit tamamlandı.</strong> Süre " + fmt(secs) + "." + extra + "</span>", "win");
+  }
+
+  /* ---------- Olaylar ---------- */
+  $("#svg").addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest(".hit") : null;
+    if (!t) return;
+    toggle(t.getAttribute("data-k"), +t.getAttribute("data-r"), +t.getAttribute("data-c"));
+  });
+  $("#undo").addEventListener("click", function () {
+    if (solved || !hist.length) return;
+    var h = hist.pop();
+    (h[0] === "h" ? H : V)[h[1]] = h[2];
+    render(); updateProgress();
+  });
+  $("#clear").addEventListener("click", function () {
+    if (solved) return;
+    H.fill(0); V.fill(0); hist = [];
+    render(); updateProgress();
+  });
+  $("#check").addEventListener("click", function () {
+    if (solved) return;
+    var a = analyze();
+    if (a.lines === 0) { setStatus("<span><strong>Henüz çit çizmedin.</strong></span>", ""); return; }
+    var msgs = [];
+    if (!a.cluesOk) msgs.push("Bazı rakamların şartı tutmuyor.");
+    if (a.over3) msgs.push("Bir noktada çit dallanıyor.");
+    else if (!a.degOk) msgs.push("Çit kapanmıyor, açık uçlar var.");
+    if (!a.single) msgs.push("Birden fazla ayrı çit var.");
+    if (!msgs.length) msgs.push("Tamam görünüyor.");
+    setStatus("<span><strong>" + msgs.join(" ") + "</strong></span>", "warn");
+  });
+  $("#new").addEventListener("click", newPuzzle);
+  $("#solve").addEventListener("click", function () {
+    if (solved) return;
+    H.set(sol.H); V.set(sol.V);
+    solved = true; helped = true;
+    render();
+    setStatus("<span><strong>Çözüm gösteriliyor.</strong> Yeni bulmacayla yeniden dene.</span>", "");
+  });
+  [].forEach.call(document.querySelectorAll(".sizes button"), function (b) {
+    b.addEventListener("click", function () {
+      size = +b.getAttribute("data-size");
+      [].forEach.call(document.querySelectorAll(".sizes button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      newPuzzle();
+    });
+  });
+
+  newPuzzle();
+})();
+</script>
+
+</body></html>
